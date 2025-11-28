@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HealthCare AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(to right, var(--primary), #34495e);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--secondary) !important;
+            transform: translateY(-2px);
+        }
+
+        .hero-section {
+        background: url("{{ url_for('static', filename='back.jpg') }}") no-repeat center center;
+        background-size: cover;
+        height: 300px;
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        }
+
+        .hero-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #34495e;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--accent);
+            border: none;
+        }
+
+        .dropdown-menu {
+            max-height: 60vh;
+            overflow-y: auto;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-item {
+            padding: 8px 20px;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .symptom-dropdown {
+            width: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        .toggle-button {
+            transition: all 0.3s ease;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin: 0.5rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .toggle-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(to right, var(--primary), #34495e);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+        }
+        
+        /* Added for symptom badges */
+        .symptom-badge {
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .speak-btn {
+        background-color: white !important;
+        color: var(--primary) !important;
+        border: 2px solid var(--secondary) !important;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        font-weight: 600;
+        }
+
+        .speak-btn:hover {
+        background-color: var(--light) !important;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        border-color: var(--primary) !important;
+        }
+
+        /* Severity Meter Styles */
+        .severity-meter-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 2rem auto;
+            text-align: center;
+        }
+
+        .severity-meter {
+            position: relative;
+            height: 30px;
+            background: linear-gradient(to right, 
+                #4CAF50 0%, 
+                #8BC34A 20%, 
+                #FFEB3B 40%, 
+                #FF9800 60%, 
+                #F44336 80%, 
+                #D32F2F 100%);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+
+        .severity-needle {
+            position: absolute;
+            width: 2px;
+            height: 40px;
+            background: var(--dark);
+            bottom: -5px;
+            transform-origin: bottom center;
+            z-index: 5;
+            transition: left 0.4s ease;
+}
+        .severity-needle:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 12px solid var(--dark);
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .severity-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+        }
+
+        .severity-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .severity-info {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .severity-level {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            {% if severity_score is defined %}
+            color: {% if severity_score <= 2 %}var(--success){% elif severity_score <= 3 %}var(--warning){% else %}var(--danger){% endif %};
+            {% else %}
+            color: var(--success);
+            {% endif %}
+        }
+
+        .severity-description {
+            font-size: 0.9rem;
+        }
+
+        /* Age recommendation button */
+        .btn-recommend {
+        background: linear-gradient(to right, #3498db, #2c3e50);
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-top: 5px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn-recommend:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        background: linear-gradient(to right, #2980b9, #34495e);
+    }
+
+        /* Personal info section */
+        .personal-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .personal-info .form-group {
+            flex: 1;
+        }
+
+        @media (max-width: 576px) {
+            .personal-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        /* Predicted Disease Card */
+        .predicted-disease-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .predicted-disease-title {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .predicted-disease-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0;
+        }
+
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="{{ url_for('static', filename='img.png') }}" alt="Logo" width="40" height="40" class="me-2">
+                HealthCare AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/developer">Developer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/blog">Blog</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="container mt-4">
+        <div class="hero-section">
+            <div class="hero-overlay">
+                <div>
+                    <h1 class="hero-title">AI-Powered Health Diagnosis</h1>
+                    <p class="lead">Get accurate disease predictions based on your symptoms</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Form -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="form-container">
+                    <h2 class="text-center mb-4" style="color: var(--primary);">Enter Your Information</h2>
+                    
+                    <form action="/predict" method="post">
+                        <!-- Personal Information -->
+                        <div class="personal-info">
+                            <div class="form-group">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="age" class="form-label">Age</label>
+                                <div class="input-group">
+                                 <input type="number" class="form-control" id="age" name="age" min="1" max="120" required>
+                                 </div>
+                                    <button type="button" class="btn btn-recommend" id="ageRecommendationBtn">
+                                        <i class="bi bi-lightbulb"></i> Get Recommendations
+                                    </button>
+                            </div>
+                        </div>
+
+                        <!-- Symptom Dropdown -->
+                        <div class="mb-4 symptom-dropdown">
+                            <label for="symptomsDropdown" class="form-label">Select Symptoms:</label>
+                            <div class="dropdown">
+                                <button class="btn btn-primary dropdown-toggle w-100" type="button" id="symptomsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Choose Symptoms
+                                </button>
+                                <ul class="dropdown-menu w-100" aria-labelledby="symptomsDropdown">
+                                    <!-- General Symptoms -->
+                                    <li><h6 class="dropdown-header"><i class="bi bi-thermometer"></i> General Symptoms</h6></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('itching')">Itching</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('skin_rash')">Skin Rash</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('nodal_skin_eruptions')">Skin Eruptions</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('continuous_sneezing')">Continuous Sneezing</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('shivering')">Shivering</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('chills')">Chills</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('fatigue')">Fatigue</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('weight_gain')">Weight Gain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('weight_loss')">Weight Loss</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('restlessness')">Restlessness</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('lethargy')">Lethargy</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('malaise')">Malaise</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('sunken_eyes')">Sunken Eyes</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('sweating')">Sweating</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('dehydration')">Dehydration</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('high_fever')">High Fever</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('mild_fever')">Mild Fever</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('yellowish_skin')">Yellowish Skin</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('yellowing_of_eyes')">Yellowing Eyes</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('swelled_lymph_nodes')">Swollen Lymph Nodes</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('mood_swings')">Mood Swings</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('obesity')">Obesity</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('swollen_legs')">Swollen Legs</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('puffy_face_and_eyes')">Puffy Face/Eyes</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('swollen_extremeties')">Swollen Extremities</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('excessive_hunger')">Excessive Hunger</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('extra_marital_contacts')">Extra Marital Contacts</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('drying_and_tingling_lips')">Dry/Tingling Lips</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('slurred_speech')">Slurred Speech</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('loss_of_balance')">Loss of Balance</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('unsteadiness')">Unsteadiness</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('weakness_of_one_body_side')">One-sided Weakness</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('loss_of_smell')">Loss of Smell</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('toxic_look_(typhos)')">Toxic Look (Typhos)</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('red_spots_over_body')">Red Spots Over Body</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('dischromic _patches')">Discolored Patches</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('watering_from_eyes')">Watering Eyes</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('increased_appetite')">Increased Appetite</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('polyuria')">Excessive Urination</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('family_history')">Family History</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('mucoid_sputum')">Mucoid Sputum</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('rusty_sputum')">Rusty Sputum</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('lack_of_concentration')">Lack of Concentration</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('visual_disturbances')">Visual Disturbances</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('receiving_blood_transfusion')">Recent Blood Transfusion</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('receiving_unsterile_injections')">Unsterile Injections</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('coma')">Coma</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('stomach_bleeding')">Stomach Bleeding</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('distention_of_abdomen')">Abdominal Distention</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('history_of_alcohol_consumption')">Alcohol Consumption</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('fluid_overload.1')">Fluid Overload</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('blood_in_sputum')">Blood in Sputum</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('prominent_veins_on_calf')">Prominent Veins (Calf)</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('palpitations')">Palpitations</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('painful_walking')">Painful Walking</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('pus_filled_pimples')">Pus-filled Pimples</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('blackheads')">Blackheads</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('scurring')">Scarring</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('skin_peeling')">Skin Peeling</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('silver_like_dusting')">Silver-like Dusting</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('small_dents_in_nails')">Small Dents in Nails</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('inflammatory_nails')">Inflammatory Nails</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('blister')">Blister</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('red_sore_around_nose')">Red Sore Around Nose</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('yellow_crust_ooze')">Yellow Crust Ooze</a></li>
+
+                                    <!-- Pain Symptoms -->
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header"><i class="bi bi-heart-pulse"></i> Pain Symptoms</h6></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('joint_pain')">Joint Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('stomach_pain')">Stomach Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('acidity')">Acidity</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('ulcers_on_tongue')">Ulcers on Tongue</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('muscle_wasting')">Muscle Wasting</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('vomiting')">Vomiting</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('burning_micturition')">Burning Urination</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('spotting_ urination')">Spotting Urination</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('patches_in_throat')">Patches in Throat</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('irregular_sugar_level')">Irregular Sugar Level</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('cough')">Cough</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('headache')">Headache</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('back_pain')">Back Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('chest_pain')">Chest Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('weakness_in_limbs')">Weakness in Limbs</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('fast_heart_rate')">Fast Heart Rate</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('pain_during_bowel_movements')">Pain During Bowel Movements</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('pain_in_anal_region')">Pain in Anal Region</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('bloody_stool')">Bloody Stool</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('irritation_in_anus')">Irritation in Anus</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('neck_pain')">Neck Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('dizziness')">Dizziness</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('cramps')">Cramps</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('bruising')">Bruising</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('swollen_blood_vessels')">Swollen Blood Vessels</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('enlarged_thyroid')">Enlarged Thyroid</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('brittle_nails')">Brittle Nails</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('knee_pain')">Knee Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('hip_joint_pain')">Hip Joint Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('muscle_weakness')">Muscle Weakness</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('stiff_neck')">Stiff Neck</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('swelling_joints')">Swelling Joints</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('movement_stiffness')">Movement Stiffness</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('spinning_movements')">Spinning Movements</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('belly_pain')">Belly Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('abnormal_menstruation')">Abnormal Menstruation</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('passage_of_gases')">Passage of Gases</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('internal_itching')">Internal Itching</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('depression')">Depression</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('irritability')">Irritability</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('muscle_pain')">Muscle Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('altered_sensorium')">Altered Sensorium</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('bladder_discomfort')">Bladder Discomfort</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('foul_smell_of urine')">Foul Smell of Urine</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('continuous_feel_of_urine')">Continuous Feel of Urine</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('dark_urine')">Dark Urine</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('nausea')">Nausea</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('loss_of_appetite')">Loss of Appetite</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('pain_behind_the_eyes')">Pain Behind Eyes</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('constipation')">Constipation</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('abdominal_pain')">Abdominal Pain</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('diarrhoea')">Diarrhea</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('yellow_urine')">Yellow Urine</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('acute_liver_failure')">Acute Liver Failure</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('fluid_overload')">Fluid Overload</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('swelling_of_stomach')">Swelling of Stomach</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('phlegm')">Phlegm</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('throat_irritation')">Throat Irritation</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('redness_of_eyes')">Redness of Eyes</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('sinus_pressure')">Sinus Pressure</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('runny_nose')">Runny Nose</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('congestion')">Congestion</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('breathlessness')">Breathlessness</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('blurred_and_distorted_vision')">Blurred Vision</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('anxiety')">Anxiety</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="addSymptom('cold_hands_and_feets')">Cold Hands/Feet</a></li>
+                                </ul>
+                            </div>
+                            <div id="selectedSymptoms" class="mt-2"></div>
+                            <input type="hidden" name="symptoms" id="symptomsInput">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="bi bi-heart-pulse-fill me-2"></i> Predict Disease
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    {% if predicted_disease is defined and predicted_disease %}
+    <div class="container my-5">
+        <h2 class="text-center mb-4" style="color: var(--primary);">Diagnosis Results</h2>
+        
+        <!-- Predicted Disease Card -->
+        <div class="predicted-disease-card">
+            <div class="predicted-disease-title">Predicted Condition</div>
+            <div class="predicted-disease-value">{{ predicted_disease }}</div>
+        </div>
+        
+        <!-- Severity Meter -->
+        <div class="card mb-4 border-0 shadow">
+            <div class="card-body">
+                <h3 class="card-title text-center mb-4" style="color: var(--primary);">Condition Severity Assessment</h3>
+                
+                <div class="severity-meter-container">
+                    <!-- Severity Score -->
+                    <div class="text-center mb-4">
+                        <h2 class="display-4 mb-1">{{ severity_score }}/5</h2>
+                        <h4 class="text-uppercase severity-level">{{ severity_text }}</h4>
+                    </div>
+                    
+                    <!-- Severity Meter Visual -->
+                    <div class="severity-meter">
+                        <!-- <div class="severity-needle"></div> -->
+                         {% if severity_score is defined %}
+                        <div class="severity-needle" style="left: {{ ((severity_score - 1) * 25) }}%; transform: translateX(-50%);"></div>
+                        {% endif %}
+                         </div>
+                    <div class="severity-labels">
+                        <span class="severity-label">1</span>
+                        <span class="severity-label">2</span>
+                        <span class="severity-label">3</span>
+                        <span class="severity-label">4</span>
+                        <span class="severity-label">5</span>
+                    </div>
+                    
+                    <!-- Severity Assessment -->
+                    <div class="severity-info">
+                        <div class="severity-level">Assessment: {{ severity_text }}</div>
+                        <div class="severity-description">{{ severity_assessment }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="d-flex flex-wrap justify-content-center mt-4">
+            <button class="toggle-button btn btn-info" data-bs-toggle="modal" data-bs-target="#descriptionModal">
+                <i class="bi bi-file-text-fill me-2"></i> Description
+            </button>
+            <button class="toggle-button btn btn-light text-dark" data-bs-toggle="modal" data-bs-target="#precautionModal">
+                <i class="bi bi-shield-fill-check me-2"></i> Precautions
+            </button>
+            <button class="toggle-button btn btn-danger" data-bs-toggle="modal" data-bs-target="#medicationsModal">
+                <i class="bi bi-capsule-pill me-2"></i> Medications
+            </button>
+            <button class="toggle-button btn btn-success" data-bs-toggle="modal" data-bs-target="#workoutsModal">
+                <i class="bi bi-activity me-2"></i> Workouts
+            </button>
+            <button class="toggle-button btn btn-secondary" data-bs-toggle="modal" data-bs-target="#dietsModal">
+                <i class="bi bi-egg-fried me-2"></i> Diets
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Modals (keep your existing modals here) -->
+       <!-- Modals -->
+    <!-- Disease Modal -->
+    <div class="modal fade" id="diseaseModal" tabindex="-1" aria-labelledby="diseaseModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="diseaseModalLabel"><i class="bi bi-bandaid-fill me-2"></i> Predicted Disease</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button id="disease-btn" class="btn speak-btn">
+                        <i class="fas fa-volume-up"></i> Speak
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-primary" role="alert">
+                        <h4 class="alert-heading">{{ predicted_disease }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description Modal -->
+    <div class="modal fade" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="descriptionModalLabel"><i class="bi bi-file-text-fill me-2"></i> Description</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button id="description-btn" class="btn speak-btn">
+                        <i class="fas fa-volume-up"></i> Speak
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>{{ dis_des }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Precaution Modal -->
+    <div class="modal fade" id="precautionModal" tabindex="-1" aria-labelledby="precautionModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="precautionModalLabel">Precaution</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button id="precautions-btn" class="btn speak-btn">
+                        <i class="fas fa-volume-up"></i> Speak
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <ul>
+                        {% for i in my_precautions %}
+                            <li>{{ i }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+     <!-- Medications Modal -->
+    <div class="modal fade" id="medicationsModal" tabindex="-1" aria-labelledby="medicationsModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="medicationsModalLabel">Medications</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button id="medications-btn" class="btn speak-btn">
+                        <i class="fas fa-volume-up"></i> Speak
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <ul>
+                        {% for i in medications %}
+                            <li>{{ i }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workouts Modal -->
+    <div class="modal fade" id="workoutsModal" tabindex="-1" aria-labelledby="workoutsModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="workoutsModalLabel">Workouts</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button id="workouts-btn" class="btn speak-btn">
+                        <i class="fas fa-volume-up"></i> Speak
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <ul>
+                        {% for i in workout %}
+                            <li>{{ i }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diets Modal -->
+    <div class="modal fade" id="dietsModal" tabindex="-1" aria-labelledby="dietsModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="dietsModalLabel">Diets</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button id="diets-btn" class="btn speak-btn">
+                        <i class="fas fa-volume-up"></i> Speak
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <ul>
+                        {% for i in my_diet %}
+                            <li>{{ i }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Age Recommendation Modal -->
+<div class="modal fade" id="ageRecommendationModal" tabindex="-1" aria-labelledby="ageRecommendationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ageRecommendationModalLabel">Age-Based Health Recommendations</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="ageRecommendationContent">
+                <!-- Content will be inserted by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- JavaScript -->
+    <script>
+        // Function to add symptoms to the selection
+        function addSymptom(symptom) {
+            const selectedDiv = document.getElementById('selectedSymptoms');
+            const inputField = document.getElementById('symptomsInput');
+            
+            // Check if symptom already exists
+            const existingBadges = selectedDiv.getElementsByClassName('badge');
+            for (let badge of existingBadges) {
+                if (badge.textContent.trim().replace('×', '').trim() === symptom) {
+                    return; // Symptom already added
+                }
+            }
+            
+            // Create a badge for the selected symptom
+            const badge = document.createElement('span');
+            badge.className = 'badge bg-primary symptom-badge';
+            badge.style.cursor = 'pointer';
+            badge.innerHTML = symptom + ' <i class="bi bi-x"></i>';
+            
+            // Add click event to remove the symptom
+            badge.addEventListener('click', function() {
+                selectedDiv.removeChild(badge);
+                updateSymptomsInput();
+            });
+            
+            selectedDiv.appendChild(badge);
+            updateSymptomsInput();
+        }
+
+        // Update the hidden input field with selected symptoms
+        function updateSymptomsInput() {
+            const selectedDiv = document.getElementById('selectedSymptoms');
+            const inputField = document.getElementById('symptomsInput');
+            const badges = selectedDiv.getElementsByClassName('badge');
+            
+            let symptoms = [];
+            for (let badge of badges) {
+                symptoms.push(badge.textContent.trim().replace('×', '').trim());
+            }
+            
+            inputField.value = symptoms.join(',');
+        }
+
+        // Age recommendation functionality
+        document.getElementById('ageRecommendationBtn').addEventListener('click', function() {
+            const age = parseInt(document.getElementById('age').value);
+            if (isNaN(age) || age < 1 || age > 120) {
+                alert('Please enter a valid age between 1 and 120');
+                return;
+            }
+            
+            let recommendations = '';
+            let title = '';
+            
+            if (age <= 12) {
+                title = 'Child Health Recommendations';
+                recommendations = `
+                    <h5>For Children (0-12 years):</h5>
+                    <ul>
+                        <li>Ensure regular pediatric check-ups</li>
+                        <li>Keep vaccinations up to date</li>
+                        <li>Watch for developmental milestones</li>
+                        <li>Maintain a balanced diet with plenty of fruits and vegetables</li>
+                        <li>Encourage physical activity and outdoor play</li>
+                        <li>Monitor for common childhood illnesses like colds, ear infections, and allergies</li>
+                    </ul>
+                `;
+            } else if (age <= 19) {
+                title = 'Teen Health Recommendations';
+                recommendations = `
+                    <h5>For Teenagers (13-19 years):</h5>
+                    <ul>
+                        <li>Annual physical exams recommended</li>
+                        <li>Discuss mental health and stress management</li>
+                        <li>Address nutrition and body image concerns</li>
+                        <li>Ensure proper sleep (8-10 hours per night)</li>
+                        <li>Discuss substance abuse prevention</li>
+                        <li>Monitor for signs of depression or anxiety</li>
+                    </ul>
+                `;
+            } else if (age <= 39) {
+                title = 'Young Adult Health Recommendations';
+                recommendations = `
+                    <h5>For Young Adults (20-39 years):</h5>
+                    <ul>
+                        <li>Regular check-ups every 1-3 years</li>
+                        <li>Focus on preventive care and healthy lifestyle habits</li>
+                        <li>Monitor blood pressure and cholesterol</li>
+                        <li>Discuss reproductive health and family planning if applicable</li>
+                        <li>Address work-life balance and stress management</li>
+                        <li>Establish healthy exercise routines</li>
+                    </ul>
+                `;
+            } else if (age <= 59) {
+                title = 'Middle-Aged Adult Health Recommendations';
+                recommendations = `
+                    <h5>For Middle-Aged Adults (40-59 years):</h5>
+                    <ul>
+                        <li>Annual physical exams recommended</li>
+                        <li>Begin regular screenings (mammograms, colonoscopies, etc.)</li>
+                        <li>Monitor for signs of diabetes and heart disease</li>
+                        <li>Address menopause or andropause symptoms if applicable</li>
+                        <li>Focus on bone health and strength training</li>
+                        <li>Discuss cancer prevention strategies</li>
+                    </ul>
+                `;
+            } else {
+                title = 'Senior Health Recommendations';
+                recommendations = `
+                    <h5>For Seniors (60+ years):</h5>
+                    <ul>
+                        <li>Regular doctor visits (at least annually)</li>
+                        <li>Comprehensive screenings for age-related conditions</li>
+                        <li>Monitor cognitive function and memory</li>
+                        <li>Focus on fall prevention and mobility</li>
+                        <li>Review medications regularly with doctor</li>
+                        <li>Address social connection and mental health</li>
+                        <li>Consider advanced care planning</li>
+                    </ul>
+                `;
+            }
+            
+            // Create and show modal
+            const modal = new bootstrap.Modal(document.getElementById('ageRecommendationModal'));
+            document.querySelector('#ageRecommendationModal .modal-title').textContent = title;
+            document.getElementById('ageRecommendationContent').innerHTML = recommendations;
+            modal.show();
+        });
+
+        // Speech functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Function to handle speaking
+            function speakText(text) {
+                fetch('/speak', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status != 'success') {
+                        console.error('Error in text-to-speech');
+                    }
+                });
+            }
+
+            // Connect all speak buttons
+            document.querySelectorAll('[id$="-btn"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const modalId = this.closest('.modal').id;
+                    let text = '';
+                    
+                    switch(modalId) {
+                        case 'diseaseModal':
+                            text = 'Disease: '+ document.querySelector('#diseaseModal .alert-heading').textContent;
+                            break;
+                        case 'descriptionModal':
+                            text = 'Descriptions: ' + document.querySelector('#descriptionModal p').textContent;
+                            break;
+                        case 'precautionModal':
+                            text = 'Precautions: ' + Array.from(document.querySelectorAll('#precautionModal li'))
+                                .map(li => li.textContent).join(', ');
+                            break;
+                        case 'medicationsModal':
+                            text = 'Medications: ' + Array.from(document.querySelectorAll('#medicationsModal li'))
+                                .map(li => li.textContent).join(', ');
+                            break;
+                        case 'workoutsModal':
+                            text = 'Workouts: ' + Array.from(document.querySelectorAll('#workoutsModal li'))
+                                .map(li => li.textContent).join(', ');
+                            break;
+                        case 'dietsModal':
+                            text = 'Diet recommendations: ' + Array.from(document.querySelectorAll('#dietsModal li'))
+                                .map(li => li.textContent).join(', ');
+                            break;
+                    }
+                    
+                    if (text) {
+                        speakText(text);
+                    }
+                });
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
